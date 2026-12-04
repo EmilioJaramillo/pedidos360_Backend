@@ -77,9 +77,11 @@ public class KafkaErrorConfig {
 
 		// DeserializationException y errores de conversion ya son no reintentables por defecto.
 		handler.addNotRetryableExceptions(JsonProcessingException.class, IllegalArgumentException.class);
+		// intento cuenta la entrega original (1) mas los reintentos: total = reintentos + 1
 		handler.setRetryListeners((ConsumerRecord<?, ?> registro, Exception ex, int intento) -> log.warn(
-				"Kafka reintento {}/{}: topico={} particion={} offset={} clave={} motivo={}", intento, reintentos,
-				registro.topic(), registro.partition(), registro.offset(), registro.key(), causa(ex).getMessage()));
+				"Kafka intento {}/{} fallido: topico={} particion={} offset={} clave={} motivo={}", intento,
+				reintentos + 1, registro.topic(), registro.partition(), registro.offset(), registro.key(),
+				causa(ex).getMessage()));
 		return handler;
 	}
 
