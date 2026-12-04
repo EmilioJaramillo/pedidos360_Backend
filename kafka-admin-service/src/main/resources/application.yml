@@ -1,0 +1,37 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: kafka-admin-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://cognito-idp.us-east-1.amazonaws.com/us-east-1_3xGcPKuwF
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
+
+suspel:
+  security:
+    scope: suspel-api/productos-access
+  cors:
+    allowed-origins: http://localhost:4200
+  kafka-admin:
+    # Tiempo maximo de espera de cada operacion del AdminClient
+    timeout-ms: 10000
+    # Topicos del sistema: no se eliminan, no cambian particiones ni cleanup.policy
+    prefijos-protegidos:
+      - suspel.
+      - __
+      - _confluent
+    # Configuraciones que la API permite modificar
+    configs-editables:
+      - retention.ms
+      - retention.bytes
+      - cleanup.policy
+      - min.insync.replicas
+      - segment.ms
+      - delete.retention.ms
+      - min.cleanable.dirty.ratio
+      - max.message.bytes

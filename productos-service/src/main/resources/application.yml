@@ -30,6 +30,28 @@ spring:
     addresses: ${RABBIT_ADDRESSES:localhost:5672,localhost:5673}
     username: ${RABBIT_USER:suspel}
     password: ${RABBIT_PASS:suspel}
+  kafka:
+    # Los 3 brokers: si uno cae, el cliente obtiene la metadata desde los otros.
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
+    client-id: productos-service
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      # acks=all + min.insync.replicas=2: el evento se confirma cuando lo tienen al menos 2 de 3 brokers.
+      acks: all
+      retries: 10
+      batch-size: 32768
+      compression-type: lz4
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+        linger.ms: 10
+        # La API no debe quedar bloqueada si Kafka no esta disponible.
+        max.block.ms: 5000
+        request.timeout.ms: 10000
+        delivery.timeout.ms: 30000
+        # El consumidor deserializa con su propio DTO: no se acoplan paquetes Java entre servicios.
+        spring.json.add.type.headers: false
 
 suspel:
   security:
@@ -56,3 +78,10 @@ suspel:
       INCENDIO: emergencia.incendio
       DERRAME: emergencia.derrame
       FUGA_GAS: emergencia.fuga-gas
+  kafka:
+    # 3 particiones = hasta 3 consumidores en paralelo por grupo; 3 replicas = una copia en cada broker.
+    particiones: 3
+    replicas: 3
+    topics:
+      movimientos: suspel.inventario.movimientos
+      estado: suspel.inventario.estado

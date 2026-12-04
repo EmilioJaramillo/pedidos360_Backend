@@ -52,6 +52,7 @@ nohup.out
 ### Secretos / credenciales (AWS, env) ###
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 *.ppk
